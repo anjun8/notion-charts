@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>토모큐브 ASP × GPM 추이</title>
+<style>
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans KR', sans-serif;
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 20px;
+    color: #2C2C2A;
+    background: #FAFAF8;
+  }
+  h1 { font-size: 22px; font-weight: 500; margin-bottom: 4px; }
+  .subtitle { color: #888780; font-size: 13px; margin-bottom: 24px; }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 8px;
+    font-size: 12px;
+    color: #5F5E5A;
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-dot { width: 12px; height: 12px; border-radius: 2px; }
+  .chart-wrapper {
+    position: relative;
+    width: 100%;
+    height: 420px;
+    background: white;
+    padding: 16px;
+    border-radius: 8px;
+    border: 0.5px solid rgba(0,0,0,0.1);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 24px;
+    font-size: 13px;
+  }
+  th, td {
+    padding: 8px 12px;
+    text-align: right;
+    border-bottom: 0.5px solid rgba(0,0,0,0.1);
+  }
+  th { background: #F1EFE8; font-weight: 500; color: #444441; }
+  th:first-child, td:first-child { text-align: left; font-weight: 500; }
+</style>
+</head>
+<body>
+
+<h1>토모큐브(475960) ASP × GPM 추이</h1>
+<div class="subtitle">2021 ~ 2026년 1분기 | 자료: 사업보고서/분기보고서</div>
+
+<div class="legend">
+  <span class="legend-item"><span class="legend-dot" style="background:#185FA5;"></span>내수 ASP (억원, 좌축)</span>
+  <span class="legend-item"><span class="legend-dot" style="background:#D85A30;"></span>수출 ASP (억원, 좌축)</span>
+  <span class="legend-item"><span class="legend-dot" style="background:#1D9E75;"></span>GPM (%, 우축)</span>
+</div>
+
+<div class="chart-wrapper">
+  <canvas id="aspGpmChart"></canvas>
+</div>
+
+<table>
+  <thead>
+    <tr>
+      <th>구분</th>
+      <th>2021</th>
+      <th>2022</th>
+      <th>2023</th>
+      <th>2024</th>
+      <th>2025</th>
+      <th>2026 1Q</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>내수 ASP (억원)</td>
+      <td>1.06</td><td>1.43</td><td>1.88</td><td>2.53</td><td>2.87</td><td>3.54</td>
+    </tr>
+    <tr>
+      <td>수출 ASP (억원)</td>
+      <td>0.81</td><td>0.90</td><td>1.67</td><td>1.65</td><td>3.12</td><td>2.11</td>
+    </tr>
+    <tr>
+      <td>GPM (%)</td>
+      <td>41.0</td><td>50.4</td><td>58.2</td><td>60.5</td><td>65.8</td><td>61.5</td>
+    </tr>
+  </tbody>
+</table>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  const ctx = document.getElementById('aspGpmChart');
+  const labels = ['2021', '2022', '2023', '2024', '2025', '2026 1Q'];
+  const domesticKRW = [1.055, 1.428, 1.882, 2.531, 2.872, 3.543];
+  const exportKRW   = [0.814, 0.897, 1.671, 1.647, 3.124, 2.109];
+  const gpm         = [40.99, 50.38, 58.23, 60.45, 65.82, 61.53];
+
+  new Chart(ctx, {
+    data: {
+      labels: labels,
+      datasets: [
+        {
+          type: 'bar',
+          label: '내수 ASP (억원)',
+          data: domesticKRW,
+          backgroundColor: '#185FA5',
+          borderWidth: 0,
+          yAxisID: 'y',
+          order: 2
+        },
+        {
+          type: 'bar',
+          label: '수출 ASP (억원)',
+          data: exportKRW,
+          backgroundColor: '#D85A30',
+          borderWidth: 0,
+          yAxisID: 'y',
+          order: 2
+        },
+        {
+          type: 'line',
+          label: 'GPM (%)',
+          data: gpm,
+          borderColor: '#1D9E75',
+          backgroundColor: '#1D9E75',
+          borderWidth: 2.5,
+          tension: 0.25,
+          pointRadius: 5,
+          yAxisID: 'y2',
+          order: 1
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: function(ctx) {
+              const v = ctx.parsed.y;
+              if (ctx.dataset.yAxisID === 'y2') {
+                return ctx.dataset.label + ': ' + v.toFixed(2) + '%';
+              }
+              return ctx.dataset.label + ': ' + v.toFixed(2) + ' 억원';
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          ticks: { color: '#888780', font: { size: 12 } },
+          grid: { display: false }
+        },
+        y: {
+          beginAtZero: true,
+          position: 'left',
+          title: { display: true, text: 'ASP (억원)', color: '#888780', font: { size: 11 } },
+          ticks: { color: '#888780', font: { size: 11 }, callback: (v) => v.toFixed(1) },
+          grid: { color: 'rgba(136,135,128,0.15)' }
+        },
+        y2: {
+          beginAtZero: false,
+          min: 30,
+          max: 75,
+          position: 'right',
+          title: { display: true, text: 'GPM (%)', color: '#888780', font: { size: 11 } },
+          ticks: { color: '#888780', font: { size: 11 }, callback: (v) => v + '%' },
+          grid: { display: false }
+        }
+      }
+    }
+  });
+</script>
+
+</body>
+</html>
